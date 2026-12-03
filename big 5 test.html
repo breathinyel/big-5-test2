@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대학생 Big 5 성격 특성 검사</title>
+
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900 min-h-screen flex flex-col">
+
+  <!-- 커스텀 알림 토스트 (alert 대체) -->
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div id="toast-box" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-900 text-white border-slate-700">
+      <span id="toast-icon" class="text-lg shrink-0">ℹ️</span>
+      <p id="toast-message" class="leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- 상단 고정 네비게이션 및 진행률 바 -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+          B5
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">캠퍼스 Big 5 성격 검사</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">5가지 성격 특성 요소 이론(OCEAN) 기반 대학생 맞춤 분석</p>
+        </div>
+      </div>
+
+      <!-- 검사 진행률 표시 (검사 화면에서만 표시) -->
+      <div id="header-progress-wrap" class="flex items-center gap-3">
+        <div class="text-right">
+          <span class="text-xs font-semibold text-slate-500 block">응답 진행률</span>
+          <span id="progress-text" class="text-sm font-bold text-brand-600">0 / 20</span>
+        </div>
+        <div class="w-20 sm:w-28 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-violet-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 분석 화면용 다시하기 버튼 (분석 화면에서만 표시) -->
+      <button id="header-retake-btn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+        다시 검사하기
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- ==================== [SECTION 1] 검사지 화면 ==================== -->
+    <section id="survey-view" class="space-y-8">
+
+      <!-- 인트로 히어로 카드 -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-indigo-600 to-violet-700 text-white p-6 sm:p-8 shadow-lg">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-4">
+            🎓 대학생 맞춤형 심리 진단
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3 leading-snug">
+            나의 대학 생활과 진로를 밝히는<br class="hidden sm:inline"> 5가지 성격 특성(Big Five) 분석
+          </h2>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-6">
+            심리학에서 가장 과학적으로 검증된 <strong>OCEAN 모델(개방성·성실성·외향성·친화성·신경성)</strong>을 바탕으로 나의 강점, 약점, 효과적인 전공 공부법, 추천 진로까지 한 번에 확인해 보세요.
+          </p>
+
+          <!-- 선택 입력: 이름/닉네임 & 전공 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/15">
+            <div>
+              <label for="student-name" class="block text-xs font-medium text-indigo-100 mb-1.5">이름 또는 닉네임 (선택)</label>
+              <input id="student-name" type="text" maxlength="20" placeholder="예: 김지민" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-300">
+            </div>
+            <div>
+              <label for="student-major" class="block text-xs font-medium text-indigo-100 mb-1.5">전공 / 관심 분야 (선택)</label>
+              <input id="student-major" type="text" maxlength="30" placeholder="예: 컴퓨터공학, 경영학" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-300">
+            </div>
+          </div>
+        </div>
+        <!-- 장식용 원형 배경 -->
+        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -right-6 -bottom-16 w-56 h-56 rounded-full bg-violet-400/20 blur-2xl pointer-events-none"></div>
+      </div>
+
+      <!-- 응답 안내 바 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white px-5 py-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-start sm:items-center gap-2.5 text-sm text-slate-600">
+          <span class="text-lg leading-none">💡</span>
+          <span>각 문항을 읽고 평소 대학 생활 속 나의 모습과 가장 가까운 정도를 선택해 주세요. (총 20문항)</span>
+        </div>
+        <button id="demo-fill-btn" type="button" class="shrink-0 self-end sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors">
+          테스트용 자동 응답
+        </button>
+      </div>
+
+      <!-- 질문 리스트 폼 -->
+      <form id="big5-form" class="space-y-4" novalidate>
+        <div id="questions-container" class="space-y-4">
+          <!-- JavaScript로 20개 문항 동적 렌더링 -->
+        </div>
+
+        <!-- 하단 저장하기 버튼 영역 -->
+        <div class="pt-6 pb-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm text-center space-y-4">
+            <p id="submit-helper-text" class="text-sm text-slate-500">
+              모든 문항에 응답한 후 아래 버튼을 눌러 결과를 확인하세요.
+            </p>
+            <button id="save-submit-btn" type="submit" class="w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-violet-600 hover:from-brand-700 hover:to-violet-700 active:scale-[0.99] text-white font-bold text-base shadow-md hover:shadow-lg transition-all cursor-pointer">
+              저장하기 및 성격 분석 보기 →
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== [SECTION 2] 분석 결과 화면 ==================== -->
+    <section id="result-view" class="hidden space-y-8">
+
+      <!-- 결과 요약 페르소나 배너 -->
+      <div class="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-6 sm:p-9 shadow-xl">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="result-student-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-brand-500/30 border border-brand-400/40 text-brand-200 text-xs font-semibold">
+                대학생 리포트
+              </span>
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-medium">
+                Big Five(OCEAN) 분석 완료
+              </span>
+            </div>
+            <h2 id="result-archetype-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+              <!-- 동적 페르소나 제목 -->
+            </h2>
+            <p id="result-archetype-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              <!-- 동적 페르소나 설명 -->
+            </p>
+            <div id="result-tags" class="flex flex-wrap gap-2 pt-1">
+              <!-- 동적 키워드 해시태그 -->
+            </div>
+          </div>
+
+          <!-- 핵심 지표 요약 박스 -->
+          <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 min-w-[200px] space-y-2.5">
+            <div class="text-xs font-semibold text-slate-300 uppercase tracking-wider">가장 두드러진 특성</div>
+            <div id="result-top-trait" class="text-xl font-extrabold text-amber-300">-</div>
+            <div class="h-px bg-white/15"></div>
+            <div class="text-xs font-semibold text-slate-300 uppercase tracking-wider">팀플 추천 포지션</div>
+            <div id="result-team-role-short" class="text-sm font-bold text-white">-</div>
+          </div>
+        </div>
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-brand-500/20 blur-3xl pointer-events-none"></div>
+      </div>
+
+      <!-- 5가지 성격 특성 차트 & 점수 요약 카드 -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+        <div class="mb-6">
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900">나의 5가지 성격 특성 프로필 (OCEAN)</h3>
+          <p class="text-sm text-slate-500 mt-1">각 특성은 0~100점 척도로 환산되며, 높고 낮음에 우열이 아닌 나만의 고유한 성향 차이를 의미합니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- 좌측: SVG 레이더 차트 -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div id="radar-chart-container" class="w-full max-w-[340px]">
+              <!-- JS로 반응형 SVG 오각형 레이더 차트 생성 -->
+            </div>
+          </div>
+
+          <!-- 우측: 5개 요소 프로그레스 바 -->
+          <div id="trait-bars-container" class="lg:col-span-7 space-y-4">
+            <!-- JS로 5개 요소 바 생성 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 강점 & 약점 그리드 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 성격의 강점 -->
+        <div class="bg-white rounded-3xl border border-emerald-200/80 shadow-sm p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+              ✨
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">성격의 핵심 강점</h3>
+              <p class="text-xs text-slate-500">대학 생활과 사회에서 빛나는 나의 무기</p>
+            </div>
+          </div>
+          <ul id="strengths-list" class="space-y-3 text-sm text-slate-700 leading-relaxed flex-1">
+            <!-- 동적 강점 리스트 -->
+          </ul>
+        </div>
+
+        <!-- 성격의 약점 및 보완점 -->
+        <div class="bg-white rounded-3xl border border-amber-200/80 shadow-sm p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+              🧭
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">주의할 약점 & 성장 포인트</h3>
+              <p class="text-xs text-slate-500">조금만 의식하면 훨씬 단단해지는 부분</p>
+            </div>
+          </div>
+          <ul id="weaknesses-list" class="space-y-3 text-sm text-slate-700 leading-relaxed flex-1">
+            <!-- 동적 약점 리스트 -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- 대학생 맞춤 학습 전략 & 팀플 역할 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 맞춤 학습 방법 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl">
+              📚
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">대학생 맞춤 학습 전략</h3>
+              <p class="text-xs text-slate-500">학점 관리와 전공 이해도를 높이는 나만의 공부법</p>
+            </div>
+          </div>
+          <div id="study-methods-list" class="space-y-3.5">
+            <!-- 동적 학습법 카드 -->
+          </div>
+        </div>
+
+        <!-- 팀플 & 캠퍼스 라이프 팁 -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-indigo-50 to-violet-50 rounded-3xl border border-indigo-100 shadow-sm p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-11 h-11 rounded-2xl bg-white text-indigo-600 flex items-center justify-center text-xl shadow-sm">
+                🤝
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">팀플에서의 나의 역할</h3>
+                <p class="text-xs text-slate-600">조별 과제 시너지 극대화 가이드</p>
+              </div>
+            </div>
+            <div id="team-role-detail" class="space-y-3 text-sm text-slate-700 leading-relaxed">
+              <!-- 동적 팀플 역할 설명 -->
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-indigo-200/60">
+            <div class="text-xs font-bold text-indigo-700 mb-1.5">⚡ 번아웃 예방 & 멘탈 관리 팁</div>
+            <p id="mental-tip-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <!-- 동적 멘탈 팁 -->
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 추천 직업 & 진로 영역 -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl">
+            🚀
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">성격 특성 기반 추천 직업 & 진로</h3>
+            <p class="text-xs sm:text-sm text-slate-500">나의 상위 성격 조합이 높은 만족도와 성과를 낼 수 있는 직무 분야입니다.</p>
+          </div>
+        </div>
+
+        <div id="careers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 동적 추천 직업 카드 -->
+        </div>
+      </div>
+
+      <!-- 5가지 성격 요소별 상세 해설 -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+        <div class="mb-6">
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900">5가지 성격 특성 요소별 상세 해설</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">각 성격 요인의 이론적 의미와 나의 점수 구간에 따른 구체적인 해석입니다.</p>
+        </div>
+        <div id="detailed-traits-container" class="space-y-4">
+          <!-- 동적 상세 해설 카드 -->
+        </div>
+      </div>
+
+      <!-- 하단 액션 버튼 -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 pb-8">
+        <button id="copy-result-btn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+          <span>📋</span> 결과 요약 복사하기
+        </button>
+        <button id="bottom-retake-btn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-sm transition-colors flex items-center justify-center gap-2">
+          <span>🔄</span> 검사 다시하기
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-slate-200 bg-white py-6 mt-auto">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-400 space-y-1">
+      <p>본 검사는 심리학의 5요인 성격 모델(Big Five / OCEAN)을 대학생 환경에 맞게 재구성한 자기이해 도구입니다.</p>
+      <p>응답 데이터는 외부 서버로 전송되지 않으며, 브라우저 내에서만 안전하게 분석됩니다.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== 애플리케이션 로직 (JavaScript) ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 데이터 정의: 5가지 성격 특성 메타데이터 및 대학생 맞춤형 20문항
+      // =========================================================================
+      const TRAITS = {
+        O: {
+          code: 'O',
+          name: '개방성',
+          en: 'Openness',
+          color: '#8b5cf6', // violet-500
+          bgClass: 'bg-violet-500',
+          softBg: 'bg-violet-50',
+          textClass: 'text-violet-700',
+          borderClass: 'border-violet-200',
+          shortDesc: '새로운 경험, 지적 호기심, 창의성과 상상력의 정도'
+        },
+        C: {
+          code: 'C',
+          name: '성실성',
+          en: 'Conscientiousness',
+          color: '#3b82f6', // blue-500
+          bgClass: 'bg-blue-500',
+          softBg: 'bg-blue-50',
+          textClass: 'text-blue-700',
+          borderClass: 'border-blue-200',
+          shortDesc: '목표 지향성, 계획성, 자기 통제력과 책임감의 정도'
+        },
+        E: {
+          code: 'E',
+          name: '외향성',
+          en: 'Extraversion',
+          color: '#f59e0b', // amber-500
+          bgClass: 'bg-amber-500',
+          softBg: 'bg-amber-50',
+          textClass: 'text-amber-700',
+          borderClass: 'border-amber-200',
+          shortDesc: '사교성, 에너지 수준, 적극성과 대인 교류 선호도'
+        },
+        A: {
+          code: 'A',
+          name: '친화성',
+          en: 'Agreeableness',
+          color: '#10b981', // emerald-500
+          bgClass: 'bg-emerald-500',
+          softBg: 'bg-emerald-50',
+          textClass: 'text-emerald-700',
+          borderClass: 'border-emerald-200',
+          shortDesc: '타인에 대한 공감, 배려, 신뢰와 협동심의 정도'
+        },
+        N: {
+          code: 'N',
+          name: '신경성',
+          en: 'Neuroticism',
+          color: '#f43f5e', // rose-500
+          bgClass: 'bg-rose-500',
+          softBg: 'bg-rose-50',
+          textClass: 'text-rose-700',
+          borderClass: 'border-rose-200',
+          shortDesc: '스트레스와 불안에 대한 민감도 및 정서적 반응성'
+        }
+      };
+
+      // 각 특성당 4문항씩 총 20문항 (역채점 문항 포함으로 측정 신뢰도 향상)
+      const QUESTIONS = [
+        // 개방성 (O)
+        { id: 1, trait: 'O', reverse: false, text: '전공과 직접 관련이 없더라도 흥미로운 교양 수업이나 특강을 찾아 듣는 편이다.' },
+        { id: 6, trait: 'O', reverse: false, text: '과제나 프로젝트를 할 때 기존의 정해진 방식보다 나만의 독창적인 아이디어를 시도해 보고 싶다.' },
+        { id: 11, trait: 'O', reverse: false, text: '전시회, 영화, 철학적 토론 등 새로운 관점과 영감을 주는 활동에 매력을 느낀다.' },
+        { id: 16, trait: 'O', reverse: true,  text: '추상적인 이론을 탐구하기보다는 이미 검증되고 익숙한 방식대로 따라가는 것이 훨씬 편하다.' },
+
+        // 성실성 (C)
+        { id: 2, trait: 'C', reverse: false, text: '시험 기간이나 과제 마감일에 맞춰 미리 공부 계획을 세우고 차근차근 실천한다.' },
+        { id: 7, trait: 'C', reverse: false, text: '강의 자료나 노트 필기를 나만의 기준에 따라 깔끔하게 정리해 두는 편이다.' },
+        { id: 12, trait: 'C', reverse: false, text: '스스로 세운 목표(학점, 자격증, 어학 등)가 있으면 귀찮더라도 끝까지 해내려 한다.' },
+        { id: 17, trait: 'C', reverse: true,  text: '할 일을 자꾸 미루다가 마감 직전에 벼락치기로 급하게 끝내는 경우가 잦다.' },
+
+        // 외향성 (E)
+        { id: 3, trait: 'E', reverse: false, text: '동아리, 학회, 대외활동 등에서 새로운 사람들을 만나 대화할 때 에너지를 얻는다.' },
+        { id: 8, trait: 'E', reverse: false, text: '수업 중 발표나 조별 토론에서 먼저 의견을 제시하고 분위기를 이끄는 편이다.' },
+        { id: 13, trait: 'E', reverse: false, text: '공강 시간이나 주말에 혼자 쉬기보다는 친구들과 어울려 시간을 보내는 것을 선호한다.' },
+        { id: 18, trait: 'E', reverse: true,  text: '사람이 많은 모임이나 행사에 다녀오면 금방 기운이 빠져 혼자만의 시간이 꼭 필요하다.' },
+
+        // 친화성 (A)
+        { id: 4, trait: 'A', reverse: false, text: '팀플에서 의견 충돌이 생기면 서로의 입장을 조율하고 원만하게 해결하려 노력한다.' },
+        { id: 9, trait: 'A', reverse: false, text: '주변 친구나 동기들이 고민을 털어놓을 때 진심으로 공감하며 잘 들어주는 편이다.' },
+        { id: 14, trait: 'A', reverse: false, text: '팀원이 맡은 부분에서 어려움을 겪고 있으면 내 일이 조금 늘어나더라도 기꺼이 도와준다.' },
+        { id: 19, trait: 'A', reverse: true,  text: '타인의 감정을 배려하는 것보다 객관적이고 직설적으로 문제를 지적하는 편이 낫다고 생각한다.' },
+
+        // 신경성 (N)
+        { id: 5, trait: 'N', reverse: false, text: '중요한 시험이나 발표를 앞두고 실패할까 봐 긴장되거나 걱정이 많이 되는 편이다.' },
+        { id: 10, trait: 'N', reverse: false, text: '학점, 취업, 진로 등 미래에 대한 불확실성 때문에 종종 압박감이나 불안을 느낀다.' },
+        { id: 15, trait: 'N', reverse: false, text: '타인의 사소한 평가나 피드백에도 마음이 오래 쓰이고 기분이 쉽게 영향을 받는다.' },
+        { id: 20, trait: 'N', reverse: true,  text: '예상치 못한 돌발 상황이나 스트레스가 닥쳐도 크게 흔들리지 않고 평정심을 유지한다.' }
+      ].sort((a, b) => a.id - b.id);
+
+      // 리커트 5점 척도 옵션
+      const LIKERT_OPTIONS = [
+        { value: 1, label: '전혀 아니다', short: '1' },
+        { value: 2, label: '아닌 편', short: '2' },
+        { value: 3, label: '보통', short: '3' },
+        { value: 4, label: '그런 편', short: '4' },
+        { value: 5, label: '매우 그렇다', short: '5' }
+      ];
+
+      // =========================================================================
+      // 2. 상태 관리 및 DOM 요소 참조
+      // =========================================================================
+      const answers = {}; // { questionId: 1..5 }
+      let lastReportText = '';
+      let toastTimer = null;
+
+      const els = {
+        surveyView: document.getElementById('survey-view'),
+        resultView: document.getElementById('result-view'),
+        questionsContainer: document.getElementById('questions-container'),
+        form: document.getElementById('big5-form'),
+        progressWrap: document.getElementById('header-progress-wrap'),
+        progressText: document.getElementById('progress-text'),
+        progressBar: document.getElementById('progress-bar'),
+        headerRetakeBtn: document.getElementById('header-retake-btn'),
+        bottomRetakeBtn: document.getElementById('bottom-retake-btn'),
+        copyResultBtn: document.getElementById('copy-result-btn'),
+        demoFillBtn: document.getElementById('demo-fill-btn'),
+        studentName: document.getElementById('student-name'),
+        studentMajor: document.getElementById('student-major'),
+        toastContainer: document.getElementById('toast-container'),
+        toastBox: document.getElementById('toast-box'),
+        toastIcon: document.getElementById('toast-icon'),
+        toastMessage: document.getElementById('toast-message')
+      };
+
+      // =========================================================================
+      // 3. 유틸리티: 커스텀 토스트 알림 & 클립보드 복사
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        try {
+          if (toastTimer) clearTimeout(toastTimer);
+
+          const styles = {
+            info:  { icon: 'ℹ️', cls: 'bg-slate-900 text-white border-slate-700' },
+            warn:  { icon: '⚠️', cls: 'bg-rose-600 text-white border-rose-500' },
+            success: { icon: '✅', cls: 'bg-emerald-600 text-white border-emerald-500' }
+          };
+          const chosen = styles[type] || styles.info;
+
+          els.toastIcon.textContent = chosen.icon;
+          els.toastMessage.textContent = message;
+          els.toastBox.className = `flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border text-sm font-medium ${chosen.cls}`;
+
+          els.toastContainer.classList.remove('opacity-0', '-translate-y-4');
+          els.toastContainer.classList.add('opacity-100', 'translate-y-0');
+
+          toastTimer = setTimeout(() => {
+            els.toastContainer.classList.remove('opacity-100', 'translate-y-0');
+            els.toastContainer.classList.add('opacity-0', '-translate-y-4');
+          }, 3200);
+        } catch (err) {
+          console.error('토스트 표시 중 오류:', err);
+        }
+      }
+
+      // iFrame 환경에서도 안전하게 작동하는 텍스트 복사 함수
+      function copyTextFallback(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          return ok;
+        } catch (err) {
+          console.error('복사 실패:', err);
+          return false;
+        }
+      }
+
+      // =========================================================================
+      // 4. 질문지 렌더링 및 응답 처리
+      // =========================================================================
+      function renderQuestions() {
+        try {
+          const fragment = document.createDocumentFragment();
+
+          QUESTIONS.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.id = `question-card-${q.id}`;
+            card.className = 'bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:border-brand-200';
+
+            const optionsHtml = LIKERT_OPTIONS.map((opt) => `
+              <label class="cursor-pointer group flex flex-col items-center gap-1.5 select-none">
+                <input
+                  type="radio"
+                  name="q-${q.id}"
+                  value="${opt.value}"
+                  data-qid="${q.id}"
+                  class="peer sr-only"
+                >
+                <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 font-bold text-sm sm:text-base flex items-center justify-center transition-all duration-150 group-hover:border-brand-300 group-hover:bg-brand-50/60 peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white peer-checked:shadow-md peer-checked:scale-105">
+                  ${opt.short}
+                </span>
+                <span class="text-[11px] sm:text-xs font-medium text-slate-500 text-center leading-tight peer-checked:text-brand-700 peer-checked:font-bold">
+                  ${opt.label}
+                </span>
+              </label>
+            `).join('');
+
+            card.innerHTML = `
+              <div class="flex items-start gap-3 mb-5">
+                <span class="shrink-0 w-7 h-7 rounded-xl bg-brand-50 text-brand-700 font-bold text-xs flex items-center justify-center mt-0.5">
+                  Q${idx + 1}
+                </span>
+                <p class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+                  ${q.text}
+                </p>
+              </div>
+              <div class="grid grid-cols-5 gap-2 sm:gap-4 max-w-xl mx-auto pt-1">
+                ${optionsHtml}
+              </div>
+            `;
+
+            fragment.appendChild(card);
+          });
+
+          els.questionsContainer.innerHTML = '';
+          els.questionsContainer.appendChild(fragment);
+        } catch (err) {
+          console.error('질문지 렌더링 오류:', err);
+          showToast('문항을 불러오는 중 문제가 발생했습니다.', 'warn');
+        }
+      }
+
+      function updateProgress() {
+        const answeredCount = Object.keys(answers).length;
+        const total = QUESTIONS.length;
+        const pct = Math.round((answeredCount / total) * 100);
+
+        els.progressText.textContent = `${answeredCount} / ${total}`;
+        els.progressBar.style.width = `${pct}%`;
+      }
+
+      // 라디오 버튼 변경 이벤트 위임
+      els.questionsContainer.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target && target.matches('input[type="radio"]')) {
+          const qid = Number(target.dataset.qid);
+          const val = Number(target.value);
+          answers[qid] = val;
+
+          // 미응답 경고 테두리가 있었다면 제거
+          const card = document.getElementById(`question-card-${qid}`);
+          if (card) {
+            card.classList.remove('ring-2', 'ring-rose-400', 'border-rose-300', 'bg-rose-50/30');
+            card.classList.add('border-brand-200/80');
+          }
+          updateProgress();
+        }
+      });
+
+      // 테스트용 자동 응답 버튼 (빠른 확인용)
+      els.demoFillBtn.addEventListener('click', () => {
+        QUESTIONS.forEach((q) => {
+          const randomVal = Math.floor(Math.random() * 5) + 1;
+          answers[q.id] = randomVal;
+          const radio = els.questionsContainer.querySelector(`input[name="q-${q.id}"][value="${randomVal}"]`);
+          if (radio) radio.checked = true;
+          const card = document.getElementById(`question-card-${q.id}`);
+          if (card) {
+            card.classList.remove('ring-2', 'ring-rose-400', 'border-rose-300', 'bg-rose-50/30');
+          }
+        });
+        updateProgress();
+        showToast('테스트용 응답이 자동으로 채워졌습니다. 하단의 저장하기 버튼을 눌러보세요!', 'info');
+      });
+
+      // =========================================================================
+      // 5. 점수 계산 및 심층 성격 분석 엔진
+      // =========================================================================
+      function calculateScores() {
+        const rawSums = { O: 0, C: 0, E: 0, A: 0, N: 0 };
+
+        QUESTIONS.forEach((q) => {
+          const raw = answers[q.id] || 3;
+          const score = q.reverse ? (6 - raw) : raw;
+          rawSums[q.trait] += score;
+        });
+
+        // 각 특성 4문항: 최소 4점 ~ 최대 20점 -> 0~100% 정규화
+        const result = {};
+        Object.keys(rawSums).forEach((key) => {
+          const sum = rawSums[key];
+          const pct = Math.round(((sum - 4) / 16) * 100);
+          let level = 'medium';
+          let levelLabel = '보통';
+          if (pct >= 68) {
+            level = 'high';
+            levelLabel = '높음';
+          } else if (pct <= 37) {
+            level = 'low';
+            levelLabel = '낮음';
+          }
+          result[key] = { sum, pct, level, levelLabel };
+        });
+
+        return result;
+      }
+
+      // 대학생 페르소나(아키타입) 도출
+      function getArchetype(scores) {
+        const coreTraits = ['O', 'C', 'E', 'A'].sort((a, b) => scores[b].pct - scores[a].pct);
+        const top1 = coreTraits[0];
+        const top2 = coreTraits[1];
+
+        // 모든 핵심 점수가 고르게 중간대인 경우
+        const isBalanced = coreTraits.every((t) => scores[t].pct >= 40 && scores[t].pct <= 68);
+        if (isBalanced) {
+          return {
+            title: '균형 잡힌 캠퍼스 올라운더',
+            desc: '특정 성향에 치우치지 않고 상황에 따라 유연하게 대처하는 조화로운 성격입니다. 개인 과제부터 협업 프로젝트까지 어떤 환경에서도 안정적으로 적응하는 강점이 있습니다.',
+            tags: ['#유연한적응력', '#다재다능', '#밸런스형인재', '#안정적성장']
+          };
+        }
+
+        const map = {
+          O: {
+            title: '호기심 가득한 캠퍼스 탐험가',
+            desc: '새로운 지식과 창의적인 아이디어에 눈이 반짝이는 탐구형 대학생입니다. 남들과 다른 시각으로 문제를 바라보며, 전공의 경계를 넘어 융합적인 사고를 즐깁니다.',
+            tags: ['#창의적사고', '#지적호기심', '#융합인재', '#아이디어뱅크']
+          },
+          C: {
+            title: '빈틈없는 A+ 전략가',
+            desc: '목표를 세우면 끝까지 밀고 나가는 실행력과 자기 관리 능력을 갖춘 대학생입니다. 체계적인 계획과 성실함으로 학업과 대외활동 모두에서 높은 신뢰를 얻습니다.',
+            tags: ['#갓생러', '#철저한계획', '#높은신뢰도', '#목표달성가']
+          },
+          E: {
+            title: '에너지 넘치는 캠퍼스 커넥터',
+            desc: '사람들과 소통하고 어울릴 때 가장 빛나는 활기찬 대학생입니다. 넓은 네트워크와 긍정적인 추진력으로 동아리, 학회, 팀 프로젝트의 활력소 역할을 톡톡히 해냅니다.',
+            tags: ['#핵인싸에너지', '#소통리더', '#적극적도전', '#분위기메이커']
+          },
+          A: {
+            title: '따뜻한 공감을 전하는 평화유지군',
+            desc: '타인의 마음을 헤아리고 배려할 줄 아는 따뜻한 성품의 대학생입니다. 갈등을 부드럽게 중재하고 팀원들의 잠재력을 이끌어내는 훌륭한 협업 파트너입니다.',
+            tags: ['#최고의협업가', '#깊은공감력', '#배려의아이콘', '#갈등중재자']
+          }
+        };
+
+        const base = { ...map[top1] };
+        // 신경성 특징에 따른 보조 태그 추가
+        if (scores.N.level === 'low') {
+          base.tags = [...base.tags.slice(0, 3), '#강철멘탈'];
+        } else if (scores.N.level === 'high') {
+          base.tags = [...base.tags.slice(0, 3), '#섬세한감수성'];
+        }
+        return base;
+      }
+
+      // 강점 도출
+      function getStrengths(scores) {
+        const list = [];
+
+        if (scores.O.level === 'high') {
+          list.push('<strong>독창적 문제 해결력:</strong> 기존의 틀에 얽매이지 않고 새로운 관점으로 과제와 프로젝트를 참신하게 풀어냅니다.');
+        } else if (scores.O.level === 'low') {
+          list.push('<strong>현실적이고 실용적인 감각:</strong> 뜬구름 잡는 이야기보다 검증된 사실과 실무에 바로 적용할 수 있는 해결책을 중시합니다.');
+        }
+
+        if (scores.C.level === 'high') {
+          list.push('<strong>뛰어난 자기 관리와 마감 준수:</strong> 스스로 세운 학습 계획과 일정을 끝까지 완수하는 강한 책임감을 지녔습니다.');
+        } else if (scores.C.level === 'low') {
+          list.push('<strong>유연성과 즉흥적 순발력:</strong> 예상치 못한 일정 변경이나 돌발 상황에서도 스트레스받지 않고 유연하게 대처합니다.');
+        }
+
+        if (scores.E.level === 'high') {
+          list.push('<strong>적극적인 소통과 네트워킹:</strong> 발표, 토론, 대외활동에서 주저 없이 의견을 표현하며 폭넓은 인맥을 형성합니다.');
+        } else if (scores.E.level === 'low') {
+          list.push('<strong>깊은 집중력과 신중한 성찰:</strong> 혼자만의 시간에 몰입하여 자료를 깊이 분석하고 차분하게 사고하는 힘이 강합니다.');
+        }
+
+        if (scores.A.level === 'high') {
+          list.push('<strong>탁월한 협업과 공감 능력:</strong> 팀원의 입장을 잘 이해하고 배려하여 함께 일하고 싶은 신뢰받는 동료로 평가받습니다.');
+        } else if (scores.A.level === 'low') {
+          list.push('<strong>객관적 판단력과 명확한 의사결정:</strong> 감정에 휩쓸리지 않고 논리와 효율성을 중심으로 냉철하게 문제를 진단합니다.');
+        }
+
+        if (scores.N.level === 'low') {
+          list.push('<strong>흔들리지 않는 정서적 안정감:</strong> 시험 기간이나 중요한 면접 등 압박이 큰 상황에서도 침착하게 실력을 발휘합니다.');
+        } else if (scores.N.level === 'high') {
+          list.push('<strong>섬세한 위기 감지 능력:</strong> 발생할 수 있는 리스크를 미리 예민하게 포착하여 꼼꼼하게 대비하려는 경향이 강합니다.');
+        }
+
+        // 중간 점수가 많아 리스트가 짧을 경우 보완 항목 추가
+        if (list.length < 3) {
+          list.push('<strong>상황 적응력과 조화로움:</strong> 극단적인 성향으로 인한 갈등이 적고, 다양한 성격의 팀원들과 무난하게 어우러집니다.');
+          list.push('<strong>균형 잡힌 에너지 배분:</strong> 학업과 휴식, 개인 활동과 대인 관계 사이에서 나만의 안정적인 리듬을 잘 유지합니다.');
+        }
+        return list.slice(0, 5);
+      }
+
+      // 약점 및 보완점 도출
+      function getWeaknesses(scores) {
+        const list = [];
+
+        if (scores.C.level === 'low') {
+          list.push('<strong>미루기 습관과 벼락치기 주의:</strong> 마감이 임박해야 집중력이 올라가는 편이므로, 큰 과제를 작은 단위로 쪼개어 중간 마감을 설정해 보세요.');
+        } else if (scores.C.level === 'high') {
+          list.push('<strong>과도한 완벽주의와 피로감:</strong> 모든 것을 완벽히 통제하려다 스스로 지칠 수 있습니다. 때로는 80%의 완성도에서 멈추는 여유도 필요합니다.');
+        }
+
+        if (scores.N.level === 'high') {
+          list.push('<strong>학업·진로 스트레스 과부하:</strong> 불확실한 미래나 타인의 시선에 에너지를 많이 소모할 수 있습니다. 통제 가능한 오늘의 작은 행동에 집중해 보세요.');
+        } else if (scores.N.level === 'low') {
+          list.push('<strong>타인의 불안에 대한 둔감함:</strong> 본인이 스트레스를 덜 받는 만큼, 예민한 팀원의 걱정을 가볍게 넘기지 않도록 한 번 더 경청해 주세요.');
+        }
+
+        if (scores.O.level === 'high') {
+          list.push('<strong>관심사 분산과 마무리 약화:</strong> 흥미로운 일이 너무 많아 여러 활동에 손을 대다가 핵심 과제 마무리가 느슨해질 수 있으니 우선순위를 정하세요.');
+        } else if (scores.O.level === 'low') {
+          list.push('<strong>새로운 변화에 대한 보수적 태도:</strong> 익숙한 방식만 고집하면 빠르게 변하는 트렌드를 놓칠 수 있으니 가끔은 낯선 분야에도 도전해 보세요.');
+        }
+
+        if (scores.E.level === 'high') {
+          list.push('<strong>대인 일정 과다로 인한 집중 시간 부족:</strong> 잦은 모임과 약속으로 개인 공부 시간이 줄어들 수 있으니 주간 캘린더에 혼자만의 몰입 시간을 확보하세요.');
+        } else if (scores.E.level === 'low') {
+          list.push('<strong>기회 포착과 자기 PR의 소극성:</strong> 좋은 역량을 갖고도 먼저 나서지 않아 놓치는 기회가 생길 수 있습니다. 작은 질문이나 발표부터 시도해 보세요.');
+        }
+
+        if (scores.A.level === 'high') {
+          list.push('<strong>거절의 어려움과 과중한 팀플 부담:</strong> 부탁을 거절하지 못해 남의 몫까지 떠안기 쉽습니다. 건강한 경계선을 긋고 명확히 역할을 분담하세요.');
+        } else if (scores.A.level === 'low') {
+          list.push('<strong>직설적 화법으로 인한 오해:</strong> 효율을 중시하는 과정에서 의도치 않게 차갑게 느껴질 수 있으니, 피드백 전 긍정적인 쿠션어를 더해 보세요.');
+        }
+
+        if (list.length < 3) {
+          list.push('<strong>뚜렷한 색깔 드러내기 연습:</strong> 무난함이 장점이지만, 취업 포트폴리오나 자기소개서에서는 나만의 차별화된 강점을 의식적으로 강조할 필요가 있습니다.');
+        }
+        return list.slice(0, 5);
+      }
+
+      // 대학생 맞춤 학습 방법 도출
+      function getStudyMethods(scores) {
+        const methods = [];
+
+        // 성실성 기반 학습 전략
+        if (scores.C.level === 'high') {
+          methods.push({
+            title: '주간 로드맵 & 체크리스트 심화 학습',
+            desc: '체계적인 계획이 큰 동기부여가 됩니다. 주차별 전공 목표를 세분화하고, 단순 암기보다 오답 노트와 개념 구조화로 완성도를 높이세요.'
+          });
+        } else if (scores.C.level === 'low') {
+          methods.push({
+            title: '뽀모도로(25분 집중) & 초단기 보상법',
+            desc: '거창한 계획표는 오히려 부담이 됩니다. "딱 25분만 전공서적 5페이지 읽기"처럼 진입 장벽을 확 낮추고, 짧은 성취마다 보상을 주세요.'
+          });
+        } else {
+          methods.push({
+            title: '핵심 마감일 역산 스케줄링',
+            desc: '시험 2주 전부터 역산해 큰 덩어리의 진도만 잡아두고, 일일 공부량은 그날의 컨디션에 맞춰 유연하게 조절하는 방식이 잘 맞습니다.'
+          });
+        }
+
+        // 외향성 기반 학습 환경
+        if (scores.E.level === 'high') {
+          methods.push({
+            title: '스터디 그룹 & 백지 설명(파인만 기법)',
+            desc: '혼자 도서관에 오래 앉아 있으면 금방 지루해집니다. 친구들과 개념을 서로 가르쳐 주거나 질문하며 공부하는 스터디 모임에서 학습 효율이 급상승합니다.'
+          });
+        } else if (scores.E.level === 'low') {
+          methods.push({
+            title: '독립된 몰입 공간 & 심층 노트 정리',
+            desc: '소음이 적고 방해받지 않는 개인 공간이나 도서관 열람실에서 혼자 깊이 사고하며 필기를 재구성할 때 기억 정착률이 가장 높습니다.'
+          });
+        } else {
+          methods.push({
+            title: '혼공 70% + 스터디 30% 하이브리드 학습',
+            desc: '기본 개념은 혼자 차분히 정리하고, 시험 직전에는 동기들과 예상 문제를 공유하며 빈틈을 점검하는 혼합 방식이 이상적입니다.'
+          });
+        }
+
+        // 개방성 기반 학습 방식
+        if (scores.O.level === 'high') {
+          methods.push({
+            title: '마인드맵 & 사례 연결형 탐구 학습',
+            desc: '기계적인 반복 암기보다 "왜 이런 이론이 나왔을까?"를 파고들고, 최신 뉴스나 실제 사례와 연결 지어 마인드맵으로 시각화하면 훨씬 오래 기억됩니다.'
+          });
+        } else {
+          methods.push({
+            title: '기출문제 분석 & 반복 회독 전략',
+            desc: '교수님의 강의안과 기출문제 유형을 정확히 파악하고, 핵심 요약본을 여러 번 회독하며 확실하게 점수로 연결 짓는 실전형 공부가 효과적입니다.'
+          });
+        }
+
+        return methods;
+      }
+
+      // 팀플 역할 & 멘탈 관리 팁
+      function getTeamAndMentalGuide(scores) {
+        let shortRole = '균형 잡힌 멀티플레이어';
+        let detail = '';
+
+        if (scores.E.pct >= 65 && scores.C.pct >= 55) {
+          shortRole = '추진력 있는 프로젝트 리더(PM)';
+          detail = '일정 관리와 소통을 동시에 이끌어갈 수 있는 최고의 팀장감입니다. 회의 초반에 목표와 마감일을 명확히 공유하고, 팀원들의 진행 상황을 밝게 체크하는 역할에서 빛을 발합니다.';
+        } else if (scores.O.pct >= 65) {
+          shortRole = '창의적 아이디어 기획자';
+          detail = '주제 선정과 브레인스토밍 단계에서 팀의 방향을 한 단계 끌어올리는 기획자 역할이 딱 맞습니다. 신선한 레퍼런스를 발굴하고 스토리라인을 설계할 때 큰 기여를 합니다.';
+        } else if (scores.C.pct >= 65) {
+          shortRole = '꼼꼼한 자료 분석 & 퀄리티 매니저';
+          detail = '자료 조사, 데이터 검증, 최종 PPT/보고서 마감을 책임지는 든든한 해결사입니다. 팀의 산출물이 높은 완성도로 마감될 수 있도록 기준을 잡아주는 핵심 역할을 맡아보세요.';
+        } else if (scores.A.pct >= 65) {
+          shortRole = '소통 중재자 & 분위기 메이커';
+          detail = '서로 다른 의견을 부드럽게 연결하고 소외되는 팀원이 없도록 챙기는 조율자입니다. 팀 분위기가 경직될 때 유연하게 긴장을 풀어주며 협업 시너지를 극대화합니다.';
+        } else {
+          shortRole = '유연한 올라운드 서포터';
+          detail = '자료 조사, PPT 제작, 발표 등 팀에서 빈자리가 생기는 영역을 빠르게 채워주는 실속형 팀원입니다. 맡은 파트를 깔끔하게 처리하며 안정적인 팀워크를 뒷받침합니다.';
+        }
+
+        let mentalTip = '';
+        if (scores.N.level === 'high') {
+          mentalTip = '불안감이 올라올 때는 머릿속 걱정을 종이에 3줄로 적어 객관화해 보세요. 카페인 섭취를 줄이고 매일 20분 가벼운 산책으로 긴장을 푸는 루틴이 큰 도움이 됩니다.';
+        } else if (scores.N.level === 'low') {
+          mentalTip = '정서적 회복탄력성이 매우 훌륭합니다! 다만 스트레스를 잘 못 느껴 체력적 피로가 누적될 수 있으니 수면 시간과 휴식 일정을 의식적으로 챙겨 주세요.';
+        } else {
+          mentalTip = '적당한 긴장감을 성장의 동력으로 잘 활용하는 편입니다. 시험이나 과제 후에는 반드시 나만의 확실한 리프레시 보상을 주어 번아웃을 예방하세요.';
+        }
+
+        return { shortRole, detail, mentalTip };
+      }
+
+      // 상위 특성 조합 기반 추천 직업 매칭
+      function getRecommendedCareers(scores) {
+        const core = ['O', 'C', 'E', 'A'].sort((a, b) => scores[b].pct - scores[a].pct);
+        const top1 = core[0];
+        const top2 = core[1];
+        const pairKey = [top1, top2].sort().join('');
+
+        // 조합별 맞춤 직업 데이터베이스
+        const careerDB = {
+          // O + C (개방성 + 성실성)
+          CO: [
+            { title: '데이터 사이언티스트 / AI 연구원', field: 'IT · 연구', desc: '지적 호기심과 체계적인 분석력을 결합해 복잡한 데이터에서 인사이트를 발굴합니다.' },
+            { title: '프로덕트 매니저 (PM)', field: '기획 · 전략', desc: '창의적인 서비스 비전을 수립하고 꼼꼼한 실행 계획으로 제품을 완성합니다.' },
+            { title: 'UX 리서처 / 서비스 기획자', field: '디자인 · 기획', desc: '사용자의 숨은 니즈를 탐구하여 논리적이고 혁신적인 경험을 설계합니다.' },
+            { title: '전략 컨설턴트', field: '경영 · 컨설팅', desc: '새로운 산업 트렌드를 빠르게 학습해 기업의 핵심 문제를 구조적으로 해결합니다.' },
+            { title: '건축가 / R&D 엔지니어', field: '공학 · 설계', desc: '독창적인 아이디어를 정교한 기술과 규격에 맞춰 현실로 구현합니다.' },
+            { title: '지식재산권(변리사) / 기술정책 전문가', field: '법률 · 정책', desc: '최신 기술에 대한 이해와 치밀한 문서 분석 역량을 동시에 발휘합니다.' }
+          ],
+          // O + E (개방성 + 외향성)
+          EO: [
+            { title: '브랜드 마케터 / 크리에이티브 디렉터', field: '마케팅 · 광고', desc: '트렌디한 감각과 활발한 소통 능력으로 대중의 마음을 사로잡는 캠페인을 만듭니다.' },
+            { title: '스타트업 창업가 / 신사업 개발(BD)', field: '비즈니스', desc: '새로운 기회를 빠르게 포착하고 다양한 파트너를 설득하며 시장을 개척합니다.' },
+            { title: '콘텐츠 PD / 미디어 크리에이터', field: '미디어 · 엔터', desc: '풍부한 상상력과 에너지를 바탕으로 매력적인 스토리와 콘텐츠를 기획·제작합니다.' },
+            { title: '홍보(PR) / 대외협력 전문가', field: '커뮤니케이션', desc: '유연한 사고와 설득력 있는 스피치로 브랜드의 긍정적인 이미지를 구축합니다.' },
+            { title: '글로벌 세일즈 / 전시·컨벤션 기획자', field: '글로벌 · 이벤트', desc: '역동적인 현장에서 다양한 사람들과 교류하며 새로운 가치를 창출합니다.' },
+            { title: '저널리스트 / 트렌드 애널리스트', field: '언론 · 출판', desc: '호기심을 가지고 현장을 발로 뛰며 세상의 변화를 생생하게 전달합니다.' }
+          ],
+          // O + A (개방성 + 친화성)
+          AO: [
+            { title: 'UX/UI 디자이너', field: '디자인 · IT', desc: '사용자에 대한 깊은 공감과 창의적인 미적 감각으로 편안한 인터페이스를 만듭니다.' },
+            { title: '임상·상담 심리전문가', field: '심리 · 복지', desc: '편견 없는 열린 태도와 따뜻한 공감 능력으로 사람들의 내면 성장을 돕습니다.' },
+            { title: '교육 콘텐츠 기획자 / 에듀테크 전문가', field: '교육', desc: '배움의 즐거움을 이해하고 학습자 눈높이에 맞춘 참신한 커리큘럼을 설계합니다.' },
+            { title: 'ESG / 사회적 가치(CSR) 기획자', field: '지속가능경영', desc: '더 나은 사회에 대한 이상과 창의적인 해결책으로 의미 있는 변화를 이끕니다.' },
+            { title: '문화예술 기획자 / 큐레이터', field: '문화 · 예술', desc: '예술적 감수성과 소통 능력을 살려 대중과 작품을 따뜻하게 연결합니다.' },
+            { title: '작가 / 스토리텔러', field: '콘텐츠 · 문학', desc: '인간과 세상에 대한 섬세한 통찰을 독창적인 문장으로 풀어냅니다.' }
+          ],
+          // C + E (성실성 + 외향성)
+          CE: [
+            { title: '경영 전략 / 사업개발 매니저', field: '경영 · 기획', desc: '명확한 목표 의식과 뛰어난 리더십으로 조직의 성장을 견인합니다.' },
+            { title: '기업금융(IB) / 자산관리사(PB)', field: '금융', desc: '철저한 수치 분석과 신뢰감 있는 대인 관계로 고객의 자산을 성공적으로 운용합니다.' },
+            { title: 'B2B 솔루션 영업 / 어카운트 매니저', field: '세일즈', desc: '체계적인 고객 관리와 적극적인 협상력으로 장기적인 비즈니스 성과를 냅니다.' },
+            { title: '프로젝트 매니저 / 운영 총괄(COO)', field: '운영 · 관리', desc: '여러 유관 부서를 활기차게 조율하며 복잡한 프로젝트를 기한 내에 완수합니다.' },
+            { title: '공공기관 관리자 / 행정고시·공무원', field: '공공 · 행정', desc: '높은 책임감과 소통 역량으로 사회적 합의를 이끌어내고 정책을 실행합니다.' },
+            { title: '인사(HR) 매니저 / 조직문화 리더', field: '인사 · 교육', desc: '체계적인 제도 운영과 활기찬 소통으로 일하기 좋은 조직을 만듭니다.' }
+          ],
+          // C + A (성실성 + 친화성)
+          AC: [
+            { title: '인사(HR) / 인재육성(HRD) 전문가', field: '인사 · 교육', desc: '구성원에 대한 따뜻한 관심과 공정하고 체계적인 관리 역량을 발휘합니다.' },
+            { title: '의료·보건 전문가 / 간호사·약사', field: '의료 · 헬스케어', desc: '환자를 배려하는 사명감과 한 치의 오차도 허용하지 않는 꼼꼼함이 빛납니다.' },
+            { title: '재무·회계 / 감사 전문가 (CPA)', field: '금융 · 회계', desc: '높은 윤리의식과 정직함, 치밀한 데이터 관리 능력으로 조직의 신뢰를 지킵니다.' },
+            { title: '품질관리(QA) / 고객성공 매니저(CSM)', field: 'IT · 서비스', desc: '고객의 불편에 공감하며 완성도 높은 서비스가 제공되도록 세심하게 점검합니다.' },
+            { title: '교사 / 진로상담 전문가', field: '교육 · 공공', desc: '성실한 준비와 인내심 있는 배려로 학생들의 성장을 든든하게 지원합니다.' },
+            { title: '공급망 관리(SCM) / 물류 코디네이터', field: '유통 · 제조', desc: '다양한 협력사와 원만하게 협업하며 정확한 일정과 프로세스를 유지합니다.' }
+          ],
+          // E + A (외향성 + 친화성)
+          AE: [
+            { title: 'HR 리크루터 / 커리어 코치', field: '인사 · 커리어', desc: '사람의 강점을 빠르게 파악하고 긍정적인 에너지로 인재와 조직을 연결합니다.' },
+            { title: '커뮤니티 매니저 / 팬덤 마케터', field: '마케팅 · 서비스', desc: '따뜻한 친화력과 활발한 소통으로 충성도 높은 브랜드 커뮤니티를 성장시킵니다.' },
+            { title: '기업 교육 강사 / 퍼실리테이터', field: '교육 · 컨설팅', desc: '청중과 눈을 맞추며 즐겁고 몰입도 높은 소통의 장을 만들어냅니다.' },
+            { title: '호텔·관광·항공 서비스 매니저', field: '호스피탈리티', desc: '세련된 매너와 밝은 에너지로 고객에게 잊지 못할 최상의 경험을 선사합니다.' },
+            { title: '홍보·대외협력 / 국제기구 활동가', field: '공공 · NGO', desc: '다양한 이해관계자들과 우호적인 네트워크를 구축해 공동의 목표를 이룹니다.' },
+            { title: '고객경험(CX) 리더 / 이벤트 플래너', field: '서비스 · 기획', desc: '사람들을 즐겁게 만드는 기획력과 현장 대응력으로 높은 만족도를 이끌어냅니다.' }
+          ]
+        };
+
+        return careerDB[pairKey] || careerDB.CO;
+      }
+
+      // 5가지 특성별 상세 해설 텍스트
+      function getTraitDetailedCopy(code, level) {
+        const copies = {
+          O: {
+            high: '지적 호기심이 매우 왕성하고 새로운 경험, 예술, 창의적 사고에 열려 있습니다. 전공 공부에서도 단순 암기보다는 원리를 이해하고 새로운 관점을 접목할 때 큰 흥미를 느낍니다.',
+            medium: '새로운 아이디어에 열린 마음을 가지면서도 현실적인 실용성을 놓치지 않는 균형 잡힌 상태입니다. 필요할 때는 창의력을 발휘하고, 익숙한 방식이 효율적일 때는 안정적으로 따릅니다.',
+            low: '검증된 사실과 명확한 실용성을 중시하는 현실주의적 성향입니다. 추상적인 논의보다 구체적인 지침과 확실한 결과가 보이는 전공·실무 과제에서 높은 집중력을 발휘합니다.'
+          },
+          C: {
+            high: '목표 지향적이고 계획성이 매우 뛰어납니다. 마감 기한을 철저히 지키고 스스로를 잘 통제하여, 대학 생활의 학점 관리나 장기 프로젝트에서 신뢰도 높은 성과를 만들어냅니다.',
+            medium: '중요한 시험이나 마감에는 충분히 책임감을 갖고 집중하지만, 평소에는 지나치게 얽매이지 않고 여유를 즐길 줄 아는 유연한 자기 관리 스타일입니다.',
+            low: '규칙적인 틀에 갇히기보다 자유롭고 즉흥적인 흐름을 선호합니다. 마감 압박이 올 때 순간적인 집중력을 발휘하는 편이며, 일상적인 루틴을 작게 쪼개어 관리하면 잠재력이 훨씬 커집니다.'
+          },
+          E: {
+            high: '사교적이고 활동적이며 타인과의 교류에서 큰 활력을 얻습니다. 동아리, 대외활동, 발표 수업 등 역동적인 캠퍼스 환경에서 두각을 나타내며 자연스럽게 중심 역할을 맡는 경우가 많습니다.',
+            medium: '사람들과 어울리는 즐거움과 혼자만의 휴식 시간 모두를 소중히 여기는 양향적(Ambivert) 성향입니다. 모임에서도 잘 어우러지면서 개인 과제에도 무리 없이 몰입할 수 있습니다.',
+            low: '조용하고 차분한 환경에서 내면의 에너지를 충전하는 신중한 성향입니다. 넓은 인맥보다는 깊고 진솔한 소수의 관계를 선호하며, 혼자 깊이 파고드는 탐구와 분석 작업에 강합니다.'
+          },
+          A: {
+            high: '따뜻하고 배려심이 깊으며 타인의 감정에 잘 공감합니다. 팀 프로젝트에서 갈등을 부드럽게 중재하고 협력을 이끌어내는 능력이 뛰어나 주변 사람들에게 큰 신뢰를 받습니다.',
+            medium: '타인을 배려하고 협력할 줄 알면서도, 필요한 순간에는 자신의 의견과 기준을 분명하게 지킬 수 있는 건강한 대인 관계 균형을 갖추고 있습니다.',
+            low: '감정보다 객관적 사실과 논리, 공정한 경쟁을 중시하는 독립적인 성향입니다. 눈치를 보지 않고 문제의 핵심을 정확히 짚어내는 비판적 사고력과 결단력이 돋보입니다.'
+          },
+          N: {
+            high: '감정과 스트레스에 민감하게 반응하는 섬세한 성향입니다. 시험이나 진로에 대한 걱정이 남들보다 클 수 있지만, 그만큼 위험을 미리 감지하고 꼼꼼하게 대비하려는 긍정적인 에너지로도 작용합니다.',
+            medium: '일상적인 스트레스에는 무난하게 대처하면서도, 중요한 시험이나 큰 변화 앞에서는 자연스러운 긴장감을 느끼는 건강한 수준의 정서적 반응성을 지니고 있습니다.',
+            low: '정서적 안정감이 매우 높고 스트레스 회복탄력성이 뛰어납니다. 예상치 못한 돌발 변수나 압박감이 큰 발표·면접 상황에서도 쉽게 동요하지 않고 침착하게 본인의 실력을 발휘합니다.'
+          }
+        };
+        return copies[code][level];
+      }
+
+      // =========================================================================
+      // 6. SVG 오각형 레이더 차트 생성기 (외부 라이브러리 없이 고화질 반응형 구현)
+      // =========================================================================
+      function buildRadarChartSVG(scores) {
+        const keys = ['O', 'C', 'E', 'A', 'N'];
+        const cx = 170;
+        const cy = 165;
+        const maxR = 95;
+
+        const getPoint = (index, ratio) => {
+          const angle = ((index * 72) - 90) * (Math.PI / 180);
+          return {
+            x: cx + Math.cos(angle) * maxR * ratio,
+            y: cy + Math.sin(angle) * maxR * ratio
+          };
+        };
+
+        // 25%, 50%, 75%, 100% 배경 그리드 오각형
+        const gridPolygons = [0.25, 0.5, 0.75, 1].map((ratio) => {
+          const pts = keys.map((_, i) => {
+            const p = getPoint(i, ratio);
+            return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+          }).join(' ');
+          return `<polygon points="${pts}" fill="${ratio === 1 ? '#f8fafc' : 'none'}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="${ratio === 1 ? '0' : '3 3'}" />`;
+        }).join('');
+
+        // 중심에서 꼭짓점까지 축선
+        const axisLines = keys.map((_, i) => {
+          const p = getPoint(i, 1);
+          return `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />`;
+        }).join('');
+
+        // 사용자 점수 데이터 폴리곤 (최소 10% 반경 보장하여 시각적 식별성 유지)
+        const dataPointsArr = keys.map((k, i) => {
+          const ratio = Math.max(0.1, scores[k].pct / 100);
+          return getPoint(i, ratio);
+        });
+        const dataPolygonPts = dataPointsArr.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+        // 꼭짓점 도트
+        const dots = dataPointsArr.map((p, i) => {
+          const color = TRAITS[keys[i]].color;
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-width="2" />`;
+        }).join('');
+
+        // 축 라벨 (한글명 + 점수)
+        const labels = keys.map((k, i) => {
+          const p = getPoint(i, 1.26);
+          const trait = TRAITS[k];
+          const scoreVal = scores[k].pct;
+          return `
+            <g>
+              <text x="${p.x.toFixed(1)}" y="${(p.y - 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">${trait.name}</text>
+              <text x="${p.x.toFixed(1)}" y="${(p.y + 12).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${trait.color}">${scoreVal}점</text>
+            </g>
+          `;
+        }).join('');
+
+        return `
+          <svg viewBox="0 0 340 325" class="w-full h-auto overflow-visible" role="img" aria-label="5가지 성격 특성 레이더 차트">
+            <defs>
+              <linearGradient id="radarFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6366f1" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.20" />
+              </linearGradient>
+            </defs>
+            ${gridPolygons}
+            ${axisLines}
+            <polygon points="${dataPolygonPts}" fill="url(#radarFillGrad)" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round" />
+            ${dots}
+            ${labels}
+          </svg>
+        `;
+      }
+
+      // =========================================================================
+      // 7. 분석 결과 페이지 렌더링
+      // =========================================================================
+      function renderAnalysisPage(scores) {
+        try {
+          const nameInput = els.studentName.value.trim();
+          const majorInput = els.studentMajor.value.trim();
+          const displayName = nameInput ? `${nameInput} 님` : '대학생 응답자 님';
+          const badgeText = majorInput ? `${displayName} · ${majorInput}` : `${displayName}의 리포트`;
+
+          const archetype = getArchetype(scores);
+          const strengths = getStrengths(scores);
+          const weaknesses = getWeaknesses(scores);
+          const studyMethods = getStudyMethods(scores);
+          const teamGuide = getTeamAndMentalGuide(scores);
+          const careers = getRecommendedCareers(scores);
+
+          // 가장 높은 특성 찾기
+          const sortedAll = ['O', 'C', 'E', 'A', 'N'].sort((a, b) => scores[b].pct - scores[a].pct);
+          const highestTrait = TRAITS[sortedAll[0]];
+
+          // 1) 상단 페르소나 배너 채우기
+          document.getElementById('result-student-badge').textContent = badgeText;
+          document.getElementById('result-archetype-title').textContent = archetype.title;
+          document.getElementById('result-archetype-desc').textContent = archetype.desc;
+          document.getElementById('result-top-trait').textContent = `${highestTrait.name} (${scores[highestTrait.code].pct}점)`;
+          document.getElementById('result-team-role-short').textContent = teamGuide.shortRole;
+
+          document.getElementById('result-tags').innerHTML = archetype.tags.map((tag) =>
+            `<span class="px-3 py-1 rounded-full bg-white/10 text-indigo-100 text-xs font-semibold">${tag}</span>`
+          ).join('');
+
+          // 2) 레이더 차트 렌더링
+          document.getElementById('radar-chart-container').innerHTML = buildRadarChartSVG(scores);
+
+          // 3) 5개 특성 프로그레스 바 렌더링
+          const barsHtml = ['O', 'C', 'E', 'A', 'N'].map((code) => {
+            const t = TRAITS[code];
+            const s = scores[code];
+            const levelBadgeStyle = s.level === 'high'
+              ? 'bg-indigo-100 text-indigo-700'
+              : s.level === 'low'
+                ? 'bg-slate-100 text-slate-600'
+                : 'bg-emerald-50 text-emerald-700';
+
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full ${t.bgClass}"></span>
+                    <span class="font-bold text-sm text-slate-800">${t.name}</span>
+                    <span class="text-xs text-slate-400 font-medium">${t.en}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${levelBadgeStyle}">${s.levelLabel}</span>
+                    <span class="font-extrabold text-sm text-slate-900 w-10 text-right">${s.pct}점</span>
+                  </div>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${t.bgClass} transition-all duration-700" style="width: ${s.pct}%;"></div>
+                </div>
+                <p class="text-xs text-slate-500">${t.shortDesc}</p>
+              </div>
+            `;
+          }).join('');
+          document.getElementById('trait-bars-container').innerHTML = barsHtml;
+
+          // 4) 강점 & 약점 리스트 렌더링
+          document.getElementById('strengths-list').innerHTML = strengths.map((item) => `
+            <li class="flex items-start gap-2.5">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center mt-0.5">✓</span>
+              <span>${item}</span>
+            </li>
+          `).join('');
+
+          document.getElementById('weaknesses-list').innerHTML = weaknesses.map((item) => `
+            <li class="flex items-start gap-2.5">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center mt-0.5">!</span>
+              <span>${item}</span>
+            </li>
+          `).join('');
+
+          // 5) 맞춤 학습 방법 렌더링
+          document.getElementById('study-methods-list').innerHTML = studyMethods.map((m, idx) => `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-lg bg-brand-100 text-brand-700 text-xs font-bold">전략 0${idx + 1}</span>
+                <h4 class="font-bold text-sm text-slate-900">${m.title}</h4>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${m.desc}</p>
+            </div>
+          `).join('');
+
+          // 6) 팀플 역할 & 멘탈 관리 팁 렌더링
+          document.getElementById('team-role-detail').innerHTML = `
+            <div class="inline-block px-3 py-1 rounded-xl bg-white text-indigo-700 font-extrabold text-sm shadow-sm border border-indigo-100 mb-1">
+              ${teamGuide.shortRole}
+            </div>
+            <p>${teamGuide.detail}</p>
+          `;
+          document.getElementById('mental-tip-text').textContent = teamGuide.mentalTip;
+
+          // 7) 추천 직업 카드 렌더링
+          document.getElementById('careers-grid').innerHTML = careers.map((c) => `
+            <div class="p-5 rounded-2xl bg-slate-50 hover:bg-brand-50/40 border border-slate-200/80 hover:border-brand-200 transition-colors flex flex-col justify-between gap-2">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 mb-2">
+                  ${c.field}
+                </span>
+                <h4 class="font-bold text-sm sm:text-base text-slate-900 mb-1.5">${c.title}</h4>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${c.desc}</p>
+              </div>
+            </div>
+          `).join('');
+
+          // 8) 5가지 요소별 상세 해설 렌더링
+          document.getElementById('detailed-traits-container').innerHTML = ['O', 'C', 'E', 'A', 'N'].map((code) => {
+            const t = TRAITS[code];
+            const s = scores[code];
+            const copy = getTraitDetailedCopy(code, s.level);
+            return `
+              <div class="p-5 rounded-2xl border ${t.borderClass} ${t.softBg}/40">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-xl ${t.bgClass} text-white text-xs font-bold">${t.name} (${t.code})</span>
+                    <span class="text-xs font-semibold text-slate-500">${t.en}</span>
+                  </div>
+                  <span class="text-sm font-extrabold ${t.textClass}">${s.pct}점 · ${s.levelLabel}</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">${copy}</p>
+              </div>
+            `;
+          }).join('');
+
+          // 9) 결과 복사하기용 텍스트 생성
+          lastReportText = [
+            `[대학생 Big 5 성격 특성 검사 결과]`,
+            `- 응답자: ${badgeText}`,
+            `- 나의 유형: ${archetype.title}`,
+            `- 5요인 점수: 개방성 ${scores.O.pct}점 / 성실성 ${scores.C.pct}점 / 외향성 ${scores.E.pct}점 / 친화성 ${scores.A.pct}점 / 신경성 ${scores.N.pct}점`,
+            `- 팀플 추천 역할: ${teamGuide.shortRole}`,
+            `- 추천 직업: ${careers.slice(0, 3).map((c) => c.title).join(', ')}`
+          ].join('\n');
+
+          // 화면 전환
+          els.surveyView.classList.add('hidden');
+          els.resultView.classList.remove('hidden');
+          els.progressWrap.classList.add('hidden');
+          els.headerRetakeBtn.classList.remove('hidden');
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('성격 특성 분석이 완료되었습니다!', 'success');
+        } catch (err) {
+          console.error('분석 페이지 렌더링 오류:', err);
+          showToast('결과를 분석하는 중 오류가 발생했습니다.', 'warn');
+        }
+      }
+
+      // =========================================================================
+      // 8. 폼 제출(저장하기) 및 다시 검사하기 핸들러
+      // =========================================================================
+      els.form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        // 미응답 문항 검증
+        const unanswered = QUESTIONS.filter((q) => !answers[q.id]);
+        if (unanswered.length > 0) {
+          const firstMissing = unanswered[0];
+          const missingCard = document.getElementById(`question-card-${firstMissing.id}`);
+          if (missingCard) {
+            missingCard.classList.add('ring-2', 'ring-rose-400', 'border-rose-300', 'bg-rose-50/30');
+            missingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showToast(`아직 응답하지 않은 문항이 ${unanswered.length}개 있습니다. (Q${firstMissing.id} 확인)`, 'warn');
+          return;
+        }
+
+        const scores = calculateScores();
+        renderAnalysisPage(scores);
+      });
+
+      function resetTest() {
+        try {
+          Object.keys(answers).forEach((k) => delete answers[k]);
+          els.form.reset();
+          updateProgress();
+
+          // 강조 테두리 초기화
+          QUESTIONS.forEach((q) => {
+            const card = document.getElementById(`question-card-${q.id}`);
+            if (card) {
+              card.classList.remove('ring-2', 'ring-rose-400', 'border-rose-300', 'bg-rose-50/30', 'border-brand-200/80');
+            }
+          });
+
+          els.resultView.classList.add('hidden');
+          els.surveyView.classList.remove('hidden');
+          els.headerRetakeBtn.classList.add('hidden');
+          els.progressWrap.classList.remove('hidden');
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('검사지가 초기화되었습니다. 다시 응답해 보세요!', 'info');
+        } catch (err) {
+          console.error('초기화 오류:', err);
+        }
+      }
+
+      els.headerRetakeBtn.addEventListener('click', resetTest);
+      els.bottomRetakeBtn.addEventListener('click', resetTest);
+
+      els.copyResultBtn.addEventListener('click', () => {
+        if (!lastReportText) return;
+        const ok = copyTextFallback(lastReportText);
+        if (ok) {
+          showToast('결과 요약이 클립보드에 복사되었습니다!', 'success');
+        } else {
+          showToast('복사에 실패했습니다. 브라우저 권한을 확인해 주세요.', 'warn');
+        }
+      });
+
+      // 초기 실행
+      renderQuestions();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
